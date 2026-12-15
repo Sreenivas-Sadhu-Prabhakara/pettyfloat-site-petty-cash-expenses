@@ -1,0 +1,40 @@
+name: pettyfloat
+description: "Site petty-cash and imprest-float register for construction sites. Append-only, hash-chained, on-device only."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Each of these does something the app cannot do itself; see the README.
+  crypto: ^3.0.8          # sha256 for the entry hash chain and voucher names
+  path_provider: ^2.1.6   # the app's own private folder on the device
+  image_picker: ^1.2.4    # the camera, for a voucher photo
+  # No share or file-picker package: an export is shown as text and copied with
+  # the clipboard Flutter already has. Nothing leaves the device by itself.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Bundled so the app never asks a font server for a glyph. Roboto ships with
+  # the Flutter SDK under the Apache 2.0 licence in fonts/LICENSE-Roboto.txt.
+  # Every string the app shows is ASCII (see test/ascii_strings_test.dart), so
+  # there is no character this file cannot draw and nothing to fall back to.
+  fonts:
+    - family: SiteSans
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
+        - asset: fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: fonts/Roboto-Bold.ttf
+          weight: 700

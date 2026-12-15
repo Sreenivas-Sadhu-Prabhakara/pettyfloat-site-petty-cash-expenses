@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Site petty-cash and imprest-float app for construction sites &middot; Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for construction site petty cash: a fixed imprest float, expenses with photo vouchers, a replenishment that restores the float exactly, and an owner dashboard that shows unvouched spend separately. Cash in hand is replayed from the entries, never stored. All data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Site petty-cash and imprest-float app for construction sites">
+<meta property="og:description" content="A fixed float, expenses drawn against it, a replenishment that puts the box back. Append-only, hash-chained, on-device only.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">site petty cash</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Construction &middot; India + Philippines</div>
+      <h1>PettyFloat &mdash; site petty cash and the imprest float</h1>
+      <p class="lede">Tea, autos, a bag of cement, a labour top-up. Cash leaves the site box all day and the office finds out weeks later, with no vouchers and no way to reconcile what each site actually spent. PettyFloat is the cash box, modelled properly: a <strong>fixed imprest float</strong>, every payment drawn against it, and a replenishment that pays back exactly what was spent so the box goes back to the float.</p>
+      <div class="who">
+        <span class="pill">Site supervisors and contractors who hold a cash box</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">Append-only</span>
+        <span class="pill reg">No account</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>It keeps the petty-cash book a site keeps anyway, on the accounting model a petty-cash book is supposed to use. The office sanctions a <strong>float</strong> &mdash; say INR 10,000 &mdash; and hands that cash to the custodian. Each payment out of the box is an expense against a category, a stated date and, where there is paper, a photograph of the voucher. When the custodian asks for money, the amount is not a round number and not the float: it is <strong>exactly what has been spent since the last top-up</strong>, which is the figure that restores the box to the float.</p>
+        <p>So the arithmetic the whole app rests on is one line:</p>
+        <pre><code>cash in hand = sanctioned float - spend not yet reimbursed</code></pre>
+        <p>That is not a stored number anywhere in this app. <strong>Cash in hand is derived</strong>, by replaying every entry from the first one, every single time a screen draws it. There is no running total to nudge, no balance field to edit, and replaying the same book twice gives the same answer twice &mdash; which is a test, not a promise.</p>
+
+        <h2>Worked example</h2>
+        <p>Tower B, float INR 10,000.</p>
+        <ol class="steps">
+          <li><strong>Float opened.</strong> Office hands over INR 10,000. Cash in hand INR 10,000. Nothing outstanding.</li>
+          <li><strong>Expense INR 250</strong>, transport, photo of the auto slip. Cash in hand INR 9,750. Outstanding INR 250.</li>
+          <li><strong>Expense INR 80</strong>, tea, no voucher. Cash in hand INR 9,670. Outstanding INR 330, <strong>of which INR 80 is unvouched</strong>.</li>
+          <li><strong>Replenishment slip</strong> asks for INR 330, naming the INR 80 with no paper behind it.</li>
+          <li><strong>Replenishment INR 330</strong> arrives. Cash in hand INR 10,000. Back at the float. The office owes nothing.</li>
+        </ol>
+        <p>Now the two cases that matter more than the happy one.</p>
+        <p><strong>The office pays INR 300 instead of INR 330.</strong> The book records INR 300, because INR 300 is what arrived. It does <em>not</em> quietly adjust the float to make the two agree. The box is at INR 9,970, INR 30 stays outstanding, and the entry carries a reconciliation flag naming the difference for as long as the book exists.</p>
+        <p><strong>An expense is entered for more than the box holds.</strong> That is not a negative balance &mdash; physical cash cannot go below zero. It means a replenishment was never recorded, or an expense is in the book twice, or the expense belongs to another site. The app <strong>refuses the entry</strong> and says by how much the box is short, so somebody goes and finds the missing line instead of a wrong balance quietly propagating.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Site supervisors and small contractors in India and the Philippines who hold cash for a site and have to account for it, and the owner who is paying for several sites and currently cannot see what each one spent.</p>
+        <p>It is built for one hand, a cheap phone, bright light and no time: large type, large tap targets, no sign-up, and it works with the aeroplane mode on.</p>
+
+        <h2>Vouched is not verified, and unvouched is not nothing</h2>
+        <p>A photograph of a voucher is <strong>not a verified expense</strong>. It is a picture of a piece of paper, taken at a stated time, that cannot be swapped later without breaking the hash chain. It does not show that the money was spent, that the price was right, or that the work was done.</p>
+        <p>Equally, an expense with no photo is <strong>still an expense</strong>. The app records it in full, counts it in full, and shows it separately as <strong>unvouched</strong> &mdash; on the expense line, on the site, in the owner totals and in the replenishment slip. Unvouched spend is deliberately not folded into a single spend total, because the total is the figure an owner glances at and the unvouched part is the figure they actually need. An expense left out of the book because there was no paper is worse than one recorded without it.</p>
+
+        <h2>Append-only, and corrections that append</h2>
+        <p>Petty cash is a custody record, so the book is append-only. There is <strong>no edit path and no delete path</strong> in the code, and no back-dating of the record itself. A mistake is fixed by appending a correction that names the entry it replaces: the wrong line stays in the book for ever, struck through, pointing at what replaced it, and out of every total. For an entry that never should have existed at all, a reversal cancels it with a stated reason.</p>
+        <p>Every entry carries two separate, clearly-labelled dates: the moment it was written, taken from the device clock and not typeable, and the date the custodian <em>asserts</em> the money moved. Entering Saturday&rsquo;s auto fare on Tuesday is a normal thing on a site; rewriting when the record was made is not.</p>
+
+        <h2>Tamper-evidence, stated exactly</h2>
+        <p>Each entry hashes the previous entry&rsquo;s hash together with its own contents, so changing a figure, deleting a line, reordering the book or swapping a voucher photo breaks the chain, and the check in the app names the entry where it breaks. The canonical form carries a <strong>version tag</strong>, and each entry stores the tag it was written under, so a future release that adds a field does not make every chain already on a site phone verify as broken.</p>
+        <p>What that shows: this file has not been altered since it was written on this device. What it does <strong>not</strong> show: that an entry was true when it was written. It does not stop whoever holds the phone from photographing a false voucher. There is no signature and no second party.</p>
+
+        <h2>On GST and input tax credit</h2>
+        <p>The app records what you captured and nothing more: whether you typed an invoice or bill number, and whether you typed a supplier GSTIN. It <strong>does not decide input tax credit and never says an expense is creditable.</strong> Most petty-cash spending either does not qualify for credit at all or needs a proper tax invoice rather than a hand-written slip, and the conditions change &mdash; ask your tax adviser and check current rules. The GSTIN field is checked for its shape only, fifteen characters in the usual pattern; the check character is not recomputed and no registry is contacted, because the app makes no network calls at all.</p>
+        <p>Expense substantiation and input tax credit in India sit under the Central Goods and Services Tax Act, 2017 and its rules, and in the Philippines under the National Internal Revenue Code of 1997, as amended, and the Bureau of Internal Revenue regulations made under it. <strong>This tool implements no part of either.</strong> It ships no tax rate, no threshold, no deadline and no eligibility rule.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone, or start an emulator, and run:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/pettyfloat-site-petty-cash-expenses.git
+cd pettyfloat-site-petty-cash-expenses
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # the imprest arithmetic, the chain, the layouts
+flutter analyze
+dart format --output=none --set-exit-if-changed .
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+        <p>The app asks for the camera the first time you photograph a voucher. Refuse it, or have no camera, and the app still records the expense &mdash; as unvouched, and says so.</p>
+
+        <h2>What it stores</h2>
+        <p>One JSON file in the app&rsquo;s own private folder, and a <code>vouchers/</code> folder beside it. That is all there is.</p>
+        <p>There is no account, no server, no sync and no analytics, and the app makes no network calls. Voucher photos are pictures of paper and often carry a name, a vehicle number, a phone number or a signature, so each photo file is <strong>named by the sha256 of its own contents</strong> &mdash; no payee, no site and no amount ever appears in a file name, and nothing is written to a log.</p>
+        <p>Who can read it: anyone holding the unlocked phone, anyone who can read the app&rsquo;s private folder &mdash; which on a rooted or jailbroken device means any app on it &mdash; and anyone you hand an export to. There is no password on the book itself. Because the book is only on the phone, export it now and then: the app gives you a CSV of every entry and a plain-text owner summary, to copy wherever you keep records.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>A real imprest float</h3>
+          <p>A fixed sanctioned float per site, expenses drawn against it, and a replenishment that restores it exactly. Raising or lowering the float moves only the difference in cash.</p>
+        </div>
+        <div class="feat">
+          <h3>Cash in hand is derived</h3>
+          <p>Replayed from the entries every time it is shown. No stored balance anywhere in the app, and the same book always replays to the same figure.</p>
+        </div>
+        <div class="feat">
+          <h3>Cash cannot go below zero</h3>
+          <p>An expense past the cash in hand is refused, naming the shortfall, because it means a line is missing. Never clamped to zero, never recorded as a negative box.</p>
+        </div>
+        <div class="feat">
+          <h3>Wrong replenishment, flagged not absorbed</h3>
+          <p>A top-up that is not the amount outstanding is recorded as it happened and the difference stays outstanding and flagged. The float is never fudged to make it balance.</p>
+        </div>
+        <div class="feat">
+          <h3>Unvouched spend, on its own line</h3>
+          <p>Vouched and unvouched stay apart in the model and on every screen, including the owner dashboard and the replenishment slip.</p>
+        </div>
+        <div class="feat">
+          <h3>Photo vouchers, named by hash</h3>
+          <p>Camera or gallery, compressed on the phone, stored locally and named by the sha256 of the image. The same hash goes into the entry&rsquo;s chain.</p>
+        </div>
+        <div class="feat">
+          <h3>Append-only with real corrections</h3>
+          <p>No edit, no delete, no back-dating. A correction is a new entry naming the one it replaces; the original stays visible and out of the totals.</p>
+        </div>
+        <div class="feat">
+          <h3>Version-tagged hash chain</h3>
+          <p>Each entry hashes the one before it, and the canonical form carries a version tag so a later field addition does not break chains already written.</p>
+        </div>
+        <div class="feat">
+          <h3>Owner dashboard across sites</h3>
+          <p>Every box on one screen, problems first, with cash held, owed back to custodians, and unvouched spend as three separate figures.</p>
+        </div>
+        <div class="feat">
+          <h3>Replenishment slips you send</h3>
+          <p>A slip asking for exactly the spend outstanding, line by line, naming the unvouched part. Copied to your clipboard &mdash; the app sends nothing.</p>
+        </div>
+        <div class="feat">
+          <h3>Integer money</h3>
+          <p>Every amount is whole paise or centavos in an <code>int</code>. An amount typed with a third decimal place is rejected, never rounded into something you did not type.</p>
+        </div>
+        <div class="feat">
+          <h3>Works with no signal</h3>
+          <p>Offline top to bottom. No account to create, nothing to load, one bundled font so not even a glyph is fetched.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> There is <strong>no cloud sync and no backend</strong>. The book lives on one phone: it cannot be opened on a second phone, a supervisor and the office cannot hold it at once, and there is <strong>no automatic backup</strong> &mdash; if the phone is lost, wiped or reset, the book goes with it. The manual CSV and summary are the only backup, and you have to remember to take them.</p>
+        <p>It <strong>does not decide input tax credit</strong>, does not say any expense is creditable, and ships no tax rate, threshold, deadline or eligibility rule. It records whether an invoice number and a supplier GSTIN were captured, checks the GSTIN for shape only, and contacts no registry.</p>
+        <p>It is <strong>not a statutory register</strong>. There is no prescribed petty-cash book in either country that this tool reproduces. Every column order and every line of the replenishment slip is <strong>this tool&rsquo;s own working layout</strong>, kept in one file, and must be checked against whatever your auditor, your contract or your tax adviser actually requires before you rely on it.</p>
+        <p>A <strong>voucher photo is not proof</strong>. It is a photograph of paper taken at a stated time. And a missing photo is not a missing expense: unvouched spend is recorded in full and shown separately, never hidden and never dropped.</p>
+        <p>The <strong>hash chain shows the file is unaltered, not that the entries are true.</strong> It cannot stop a false voucher being photographed in the first place, and it has no signature and no second party.</p>
+        <p>It is the <strong>cash box and nothing else</strong>. It does not hold wages, attendance, measured work or sub-contractor accounts. A labour top-up paid out of the box is petty cash here and a wage line elsewhere, and this tool does not reconcile the two for you. For the same site, labour attendance and wages are a separate Open MSME tool, <code>mustersite-labour-attendance-wages</code>, and sub-contractor work orders and running balances another, <code>subledger-sub-contractor-work-order</code>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; open-source tool for MSMEs in India &amp; the Philippines &middot; MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
